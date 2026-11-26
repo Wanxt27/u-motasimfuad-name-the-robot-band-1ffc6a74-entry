@@ -1,7 +1,7 @@
 // Name the Robot Band — make.fun entry (program/v1, Node 22, stdlib only).
 // Writes one funny robot band name plus its hit song, a single line of
 // 1-200 characters, to /output/entry.txt. Nothing else is written.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const entry =
@@ -17,5 +17,11 @@ if (entry.trim().length === 0 || entry.includes("\n") || entry.includes("\r")) {
 
 const outDir = "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
-console.log(`wrote ${chars} characters to ${join(outDir, "entry.txt")}`);
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, entry, "utf8");
+// Read back and verify byte-for-byte: exactly the one line, no trailing newline.
+const written = readFileSync(outPath, "utf8");
+if (written !== entry) {
+  throw new Error("verification failed: entry.txt does not match the entry text");
+}
+console.log(`wrote ${chars} characters to ${outPath}`);
